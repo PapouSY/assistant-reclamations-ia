@@ -1,0 +1,3 @@
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;color:#334155}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}

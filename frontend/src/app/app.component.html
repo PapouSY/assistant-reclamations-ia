@@ -1,0 +1,77 @@
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo"><span class="mono">IA</span><div><b>Assistant réclamations</b><small>Démonstration · Java 21 · Spring Boot 3 · Angular · Claude</small></div></div>
+    @if (statut(); as s) {
+      <span class="moteur" [class.ia]="s.moteur === 'claude'">{{ s.moteur === 'claude' ? 'Agent Claude · ' + s.modele : 'Moteur de règles (sans clé d’API)' }}</span>
+    }
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Triez et préparez la réponse à une réclamation en quelques secondes</h1>
+    <p>L’agent lit la réclamation, consulte le contrat, calcule les délais réglementaires (ACPR : accusé de réception sous 10 jours ouvrables, réponse sous 2 mois), vérifie l’historique du client, puis propose une catégorie, une gravité et un brouillon de réponse que le gestionnaire valide.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Nouvelle réclamation</h2>
+      <div class="exemples">
+        <span>Exemples :</span>
+        @for (e of exemples(); track e.titre) { <button type="button" class="chip" (click)="choisir(e)">{{ e.titre }}</button> }
+      </div>
+      <label>Client<input [(ngModel)]="auteur" placeholder="ex. Mme Diallo" maxlength="120"></label>
+      <label>Réclamation<textarea [(ngModel)]="texte" rows="8" placeholder="Collez ici le message du client…" maxlength="4000"></textarea></label>
+      @if (erreur()) { <p class="err">{{ erreur() }}</p> }
+      <button class="btn" (click)="analyser()" [disabled]="enCours()">{{ enCours() ? 'Analyse en cours…' : 'Analyser la réclamation' }}</button>
+    </section>
+
+    <section class="card resultat">
+      <h2>Analyse</h2>
+      @if (enCours()) { <div class="attente"><span class="spin"></span> L’agent consulte le contrat et les délais…</div> }
+      @if (resultat(); as r) {
+        <div class="tags">
+          <span class="tag">{{ libelles[r.categorie] }}</span>
+          <span class="tag g-{{ r.gravite }}">Gravité {{ libelles[r.gravite] }}</span>
+          <span class="tag">{{ libelles[r.sentiment] }}</span>
+          @if (r.numeroContrat) { <span class="tag">{{ r.numeroContrat }}</span> }
+        </div>
+        <p class="resume">{{ r.resume }}</p>
+        <div class="delais">
+          <div><small>Accusé de réception avant le</small><b>{{ r.echeanceAccuseReception | date:'dd/MM/yyyy' }}</b></div>
+          <div><small>Réponse avant le</small><b>{{ r.echeanceReponse | date:'dd/MM/yyyy' }}</b></div>
+        </div>
+        <p class="action"><b>Action :</b> {{ r.actionSuivante }}</p>
+        <div class="brouillon">
+          <div class="bh"><b>Brouillon de réponse</b><button type="button" class="lien" (click)="copier(r.reponseProposee)">Copier</button></div>
+          <pre>{{ r.reponseProposee }}</pre>
+        </div>
+        <p class="outils">{{ r.moteur === 'claude' ? 'Outils appelés par l’agent' : 'Étapes du moteur de règles' }} :
+          @for (o of outils(r); track $index) { <code>{{ o }}</code> }
+        </p>
+      } @else if (!enCours()) {
+        <p class="vide">Choisissez un exemple ou collez une réclamation, puis lancez l’analyse.</p>
+      }
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="bh"><h2>Réclamations analysées</h2><span class="compteur">{{ historique().length }} au total · {{ critiques() }} prioritaire(s)</span></div>
+    @if (historique().length) {
+      <div class="table">
+        <table>
+          <thead><tr><th>Reçue le</th><th>Client</th><th>Catégorie</th><th>Gravité</th><th>Réponse avant</th><th>Moteur</th></tr></thead>
+          <tbody>
+            @for (r of historique(); track r.id) {
+              <tr (click)="resultat.set(r)">
+                <td>{{ r.recueLe | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ r.auteur || '—' }}</td><td>{{ libelles[r.categorie] }}</td>
+                <td><span class="tag g-{{ r.gravite }}">{{ libelles[r.gravite] }}</span></td><td>{{ r.echeanceReponse | date:'dd/MM/yyyy' }}</td><td>{{ r.moteur }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <p class="vide">Aucune réclamation analysée pour l’instant.</p> }
+  </section>
+</main>
+<footer class="wrap foot">Projet de démonstration par <a href="https://sidysy.com" target="_blank" rel="noopener">Sidy SY</a> · données fictives · les réponses proposées sont à valider par un gestionnaire.</footer>

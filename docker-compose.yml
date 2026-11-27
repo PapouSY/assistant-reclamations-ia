@@ -1,0 +1,13 @@
+# Lancement complet : docker compose up --build  → http://localhost:8093
+# Pour activer l'agent Claude : ANTHROPIC_API_KEY=... docker compose up --build (sans clé : moteur de règles)
+services:
+  backend:
+    build: ./backend
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+  frontend:
+    build: ./frontend
+    ports:
+      - "8093:80"
+    depends_on:
+      - backend
